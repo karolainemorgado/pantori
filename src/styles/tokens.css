@@ -1,0 +1,161 @@
+/* Pantori design tokens, gerado do Figma (style guide, 11 dez 2026). */
+/* Fonte do app: DM Sans (Google Fonts). */
+
+:root {
+  /* Primitives */
+  --ultramar-50: #F2F6FE;
+  --ultramar-100: #E1EBFE;
+  --ultramar-200: #C6D7FF;
+  --ultramar-300: #A1BDFC;
+  --ultramar-400: #779BF1;
+  --ultramar-500: #4871E2;
+  --ultramar-600: #1F3FD1;
+  --ultramar-700: #1734A9;
+  --ultramar-800: #122A83;
+  --ultramar-900: #14205C;
+  --ultramar-950: #08153E;
+  --powder-50: #F3F7FD;
+  --powder-100: #E7EFFB;
+  --powder-200: #CFDFF7;
+  --powder-300: #A6C4F0;
+  --powder-400: #89AADA;
+  --powder-500: #698EC3;
+  --powder-600: #4E72A9;
+  --powder-700: #35588C;
+  --powder-800: #1F4274;
+  --powder-900: #092C5C;
+  --neutral-0: #FFFFFF;
+  --neutral-50: #F6F6F6;
+  --neutral-100: #ECEDEF;
+  --neutral-200: #DEDFE3;
+  --neutral-300: #C8CAD0;
+  --neutral-400: #A1A4AE;
+  --neutral-500: #7B808D;
+  --neutral-600: #5D6373;
+  --neutral-700: #434A5B;
+  --neutral-800: #2B3245;
+  --neutral-900: #151C30;
+  --red-50: #FCF3F2;
+  --red-100: #F9E4E1;
+  --red-200: #F1CAC4;
+  --red-300: #E5A59C;
+  --red-400: #D57C71;
+  --red-500: #C65A4F;
+  --red-600: #B83A26;
+  --red-700: #982E1C;
+  --red-800: #7A2214;
+  --amber-50: #FFF5E8;
+  --amber-100: #F9E9D1;
+  --amber-200: #F0D7B1;
+  --amber-300: #E4BE82;
+  --amber-400: #D5A047;
+  --amber-500: #BD7E00;
+  --amber-600: #9A5B00;
+  --amber-700: #7E4A04;
+  --amber-800: #633A06;
+  --green-50: #F2F9F4;
+  --green-100: #E3EEE6;
+  --green-200: #CBDDD0;
+  --green-300: #A6C3AE;
+  --green-400: #7EA78A;
+  --green-500: #568B67;
+  --green-600: #2E7048;
+  --green-700: #265D3B;
+  --green-800: #1E4A2F;
+
+  /* Color (semantic) */
+  --color-bg-canvas: var(--neutral-50);
+  --color-bg-surface: var(--neutral-0);
+  --color-bg-surface-muted: var(--neutral-100);
+  --color-bg-brand: var(--ultramar-600);
+  --color-bg-brand-pressed: var(--ultramar-700);
+  --color-bg-brand-subtle: var(--powder-100);
+  --color-bg-brand-subtle-pressed: var(--powder-200);
+  --color-bg-accent: var(--powder-300);
+  --color-bg-inverse: var(--ultramar-900);
+  --color-bg-disabled: var(--neutral-200);
+  --color-bg-pressed: var(--neutral-100);
+  --color-bg-danger-subtle: var(--red-50);
+  --color-bg-danger-subtle-pressed: var(--red-100);
+  --color-text-primary: var(--ultramar-900);
+  --color-text-secondary: var(--neutral-700);
+  --color-text-tertiary: var(--neutral-600);
+  --color-text-placeholder: var(--neutral-600);
+  --color-text-disabled: var(--neutral-400);
+  --color-text-brand: var(--ultramar-600);
+  --color-text-on-brand: var(--neutral-0);
+  --color-text-on-accent: var(--ultramar-900);
+  --color-text-danger: var(--red-700);
+  --color-icon-primary: var(--ultramar-900);
+  --color-icon-secondary: var(--neutral-600);
+  --color-icon-brand: var(--ultramar-600);
+  --color-icon-on-brand: var(--neutral-0);
+  --color-icon-disabled: var(--neutral-400);
+  --color-border-default: var(--neutral-200);
+  --color-border-strong: var(--neutral-500);
+  --color-border-focus: var(--ultramar-600);
+  --color-border-error: var(--red-600);
+  --color-expiry-expired-bg: var(--red-600);
+  --color-expiry-expired-fg: var(--neutral-0);
+  --color-expiry-today-bg: var(--red-100);
+  --color-expiry-today-fg: var(--red-700);
+  --color-expiry-week-bg: var(--amber-100);
+  --color-expiry-week-fg: var(--amber-700);
+  --color-expiry-ok-bg: var(--green-100);
+  --color-expiry-ok-fg: var(--green-700);
+  --color-feedback-error-bg: var(--red-50);
+  --color-feedback-error-fg: var(--red-700);
+  --color-feedback-error-border: var(--red-600);
+  --color-feedback-warning-bg: var(--amber-50);
+  --color-feedback-warning-fg: var(--amber-700);
+  --color-feedback-warning-border: var(--amber-600);
+  --color-feedback-success-bg: var(--green-50);
+  --color-feedback-success-fg: var(--green-700);
+  --color-feedback-success-border: var(--green-600);
+  --color-feedback-info-bg: var(--ultramar-50);
+  --color-feedback-info-fg: var(--ultramar-700);
+  --color-feedback-info-border: var(--ultramar-600);
+  --color-ai-bg: var(--powder-100);
+  --color-ai-fg: var(--ultramar-700);
+
+  /* Spacing */
+  --space-0: 0px;
+  --space-0-5: 2px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* Radius */
+  --radius-none: 0px;
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 999px;
+
+  /* Typography */
+  --font-body: 'DM Sans', system-ui, sans-serif;
+  --text-display: 800 32px/40px var(--font-body);  /* letter-spacing: -0.01em */
+  --text-title-lg: 800 24px/32px var(--font-body);  /* letter-spacing: -0.005em */
+  --text-title-md: 700 20px/28px var(--font-body);
+  --text-heading: 700 18px/24px var(--font-body);
+  --text-body-lg: 400 17px/26px var(--font-body);
+  --text-body: 400 16px/24px var(--font-body);
+  --text-body-strong: 600 16px/24px var(--font-body);
+  --text-body-sm: 400 14px/20px var(--font-body);
+  --text-label: 600 14px/20px var(--font-body);
+  --text-label-sm: 600 12px/16px var(--font-body);  /* letter-spacing: 0.01em */
+  --text-caption: 500 12px/16px var(--font-body);
+  --text-overline: 700 12px/16px var(--font-body);  /* letter-spacing: 0.08em */
+
+  /* Shadow */
+  --shadow-floating: 0 8px 24px rgba(20, 32, 92, 0.16), 0 2px 6px rgba(20, 32, 92, 0.08);
+}

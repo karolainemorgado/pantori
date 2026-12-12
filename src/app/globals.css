@@ -1,0 +1,240 @@
+@import "tailwindcss";
+@import "../styles/tokens.css";
+
+/*
+  Tokens do style guide (src/styles/tokens.css, exportado do Figma) viram
+  classes do Tailwind aqui. Ex.: bg-ultramar-600, text-fg, bg-surface.
+*/
+@theme inline {
+  --font-sans: var(--font-dm-sans), system-ui, sans-serif;
+
+  /* Primitivas */
+  --color-amber-50: var(--amber-50);
+  --color-amber-100: var(--amber-100);
+  --color-amber-200: var(--amber-200);
+  --color-amber-300: var(--amber-300);
+  --color-amber-400: var(--amber-400);
+  --color-amber-500: var(--amber-500);
+  --color-amber-600: var(--amber-600);
+  --color-amber-700: var(--amber-700);
+  --color-amber-800: var(--amber-800);
+  --color-green-50: var(--green-50);
+  --color-green-100: var(--green-100);
+  --color-green-200: var(--green-200);
+  --color-green-300: var(--green-300);
+  --color-green-400: var(--green-400);
+  --color-green-500: var(--green-500);
+  --color-green-600: var(--green-600);
+  --color-green-700: var(--green-700);
+  --color-green-800: var(--green-800);
+  --color-neutral-0: var(--neutral-0);
+  --color-neutral-50: var(--neutral-50);
+  --color-neutral-100: var(--neutral-100);
+  --color-neutral-200: var(--neutral-200);
+  --color-neutral-300: var(--neutral-300);
+  --color-neutral-400: var(--neutral-400);
+  --color-neutral-500: var(--neutral-500);
+  --color-neutral-600: var(--neutral-600);
+  --color-neutral-700: var(--neutral-700);
+  --color-neutral-800: var(--neutral-800);
+  --color-neutral-900: var(--neutral-900);
+  --color-powder-50: var(--powder-50);
+  --color-powder-100: var(--powder-100);
+  --color-powder-200: var(--powder-200);
+  --color-powder-300: var(--powder-300);
+  --color-powder-400: var(--powder-400);
+  --color-powder-500: var(--powder-500);
+  --color-powder-600: var(--powder-600);
+  --color-powder-700: var(--powder-700);
+  --color-powder-800: var(--powder-800);
+  --color-powder-900: var(--powder-900);
+  --color-red-50: var(--red-50);
+  --color-red-100: var(--red-100);
+  --color-red-200: var(--red-200);
+  --color-red-300: var(--red-300);
+  --color-red-400: var(--red-400);
+  --color-red-500: var(--red-500);
+  --color-red-600: var(--red-600);
+  --color-red-700: var(--red-700);
+  --color-red-800: var(--red-800);
+  --color-ultramar-50: var(--ultramar-50);
+  --color-ultramar-100: var(--ultramar-100);
+  --color-ultramar-200: var(--ultramar-200);
+  --color-ultramar-300: var(--ultramar-300);
+  --color-ultramar-400: var(--ultramar-400);
+  --color-ultramar-500: var(--ultramar-500);
+  --color-ultramar-600: var(--ultramar-600);
+  --color-ultramar-700: var(--ultramar-700);
+  --color-ultramar-800: var(--ultramar-800);
+  --color-ultramar-900: var(--ultramar-900);
+  --color-ultramar-950: var(--ultramar-950);
+
+  /* Semânticas */
+  --color-canvas: var(--color-bg-canvas);
+  --color-surface: var(--color-bg-surface);
+  --color-surface-muted: var(--color-bg-surface-muted);
+  --color-brand: var(--color-bg-brand);
+  --color-brand-pressed: var(--color-bg-brand-pressed);
+  --color-brand-subtle: var(--color-bg-brand-subtle);
+  --color-accent: var(--color-bg-accent);
+  --color-ink: var(--color-bg-inverse);
+  --color-fg: var(--color-text-primary);
+  --color-fg-secondary: var(--color-text-secondary);
+  --color-fg-tertiary: var(--color-text-tertiary);
+  --color-fg-disabled: var(--color-text-disabled);
+  --color-line: var(--color-border-default);
+  --color-line-strong: var(--color-border-strong);
+  --color-ai-bg: var(--color-ai-bg);
+  --color-ai-fg: var(--color-ai-fg);
+
+  /* Cantos do style guide */
+  --radius-xs: var(--radius-xs);
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
+
+  /* Cantos das telas v4 (medidos no Figma) */
+  --radius-tile: 14px;
+  --radius-row: 22px;
+  --radius-block: 26px;
+  --radius-card: 28px;
+
+  --shadow-floating: var(--shadow-floating);
+}
+
+html {
+  background: var(--color-bg-canvas);
+  color: var(--color-text-primary);
+}
+
+body {
+  font-family: var(--font-sans);
+  /* No Figma todo texto usa o eixo óptico 14 da DM Sans */
+  font-variation-settings: "opsz" 14;
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+
+input[type="search"]::-webkit-search-cancel-button {
+  display: none;
+}
+
+/* ───────────── Movimento ─────────────
+   Uma curva só para tudo (sai rápido e assenta devagar) e três durações. */
+:root {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast: 160ms;
+  --dur-base: 280ms;
+  --dur-slow: 420ms;
+}
+
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes rise-in { from { opacity: 0; transform: translateY(12px); } }
+@keyframes sink-out { to { opacity: 0; transform: translateY(8px); } }
+@keyframes sheet-in { from { transform: translateY(100%); } }
+@keyframes sheet-out { to { transform: translateY(100%); } }
+@keyframes pop-in { from { opacity: 0; transform: scale(0.96) translateY(8px); } }
+@keyframes pop-out { to { opacity: 0; transform: scale(0.97) translateY(6px); } }
+@keyframes check-pop { 0% { transform: scale(0.6); } 60% { transform: scale(1.12); } 100% { transform: scale(1); } }
+@keyframes bar-fill { from { transform: scaleX(0); } }
+@keyframes toast-in { from { opacity: 0; transform: translateY(16px) scale(0.98); } }
+
+/* Entrada em cascata: style={{ "--i": n }} */
+.enter-rise {
+  animation: rise-in var(--dur-slow) var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 40ms);
+}
+.check-pop { animation: check-pop var(--dur-base) var(--ease-out); }
+.bar-fill {
+  transform-origin: left;
+  animation: bar-fill 700ms var(--ease-out) both;
+  animation-delay: calc(120ms + var(--i, 0) * 50ms);
+}
+
+/* Sheet e modal: sobe de baixo no celular, aparece no centro no desktop */
+.sheet-scrim { animation: fade-in var(--dur-base) var(--ease-out) both; }
+.sheet-scrim[data-closing] { animation: fade-out var(--dur-fast) ease-in both; }
+.sheet-panel { animation: sheet-in var(--dur-slow) var(--ease-out) both; }
+.sheet-panel[data-closing] { animation: sheet-out var(--dur-base) var(--ease-in-out) both; }
+@media (min-width: 64rem) {
+  .sheet-panel[data-modal] { animation: pop-in var(--dur-base) var(--ease-out) both; }
+  .sheet-panel[data-modal][data-closing] { animation: pop-out var(--dur-fast) ease-in both; }
+}
+.toast-in { animation: toast-in var(--dur-base) var(--ease-out) both; }
+.toast-out { animation: sink-out var(--dur-fast) ease-in both; }
+
+/* Toque: tudo que é clicável afunda um pouco */
+.press { transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out); }
+.press:active { transform: scale(0.97); }
+
+/* ── Transições entre telas (View Transitions) ── */
+::view-transition-group(*) {
+  animation-duration: var(--dur-slow);
+  animation-timing-function: var(--ease-out);
+}
+/* A tela que sai some rápido; a que entra sobe um pouco e aparece */
+::view-transition-old(.page), ::view-transition-old(.flow) { animation: 120ms ease-in both fade-out; }
+::view-transition-new(.page), ::view-transition-new(.flow) { animation: var(--dur-slow) var(--ease-out) 70ms both rise-in; }
+::view-transition-group(.page), ::view-transition-group(.flow) { animation-duration: 0ms; }
+/* Pílula do menu e elementos que viajam entre telas: deslizam de um lugar ao outro */
+::view-transition-group(.morph) { animation-duration: var(--dur-slow); }
+/* Ordem das camadas durante a troca: página < barra flutuante < pílula < ícones < toast */
+::view-transition-group(bottom-bar) { z-index: 3; }
+::view-transition-group(.morph) { z-index: 5; }
+::view-transition-group(nav-pill), ::view-transition-group(side-pill) { z-index: 4; }
+::view-transition-group(toast) { z-index: 6; }
+/* Linhas de lista (dentro da mesma tela) */
+html[data-vt="local"] .vt-row { view-transition-name: var(--vt); view-transition-class: row; }
+::view-transition-old(.row):only-child { animation: var(--dur-fast) ease-in both fade-out; }
+::view-transition-new(.row):only-child { animation: var(--dur-base) var(--ease-out) both rise-in; }
+/* Entre telas, o que fica igual (menu, barra lateral) não pisca */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+
+/* Splash (primeira abertura: bentô se monta; depois: entrada curta) */
+.splash .sp-e, .splash .sp-p, .splash .sp-word { opacity: 0; }
+.splash .sp-e { transform-origin: center; }
+.splash .sp-p { transform-box: fill-box; transform-origin: center; }
+@keyframes sp-grow { from { transform: scale(0); opacity: 1; } to { transform: scale(1); opacity: 1; } }
+@keyframes sp-drop { from { transform: translateY(-120%); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes sp-fill { from { transform: translateY(10%); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes sp-pop { 0% { transform: scale(0.6); opacity: 0; } 70% { transform: scale(1.06); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes sp-rise { from { transform: translateY(14px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes sp-show { to { opacity: 1; } }
+@keyframes sp-spread { from { transform: scale(1); opacity: 1; } to { transform: scale(1.5); opacity: 0.6; } }
+@keyframes sp-zoom { to { transform: scale(1.075); opacity: 0.5; } }
+@keyframes sp-out { to { opacity: 0; } }
+
+.splash[data-mode="full"] .sp-e { animation: sp-grow 550ms var(--ease-out) both, sp-spread 350ms 1250ms ease-in forwards; }
+.splash[data-mode="full"] .sp-e2 { animation-delay: 60ms, 1250ms; }
+.splash[data-mode="full"] .sp-e3 { animation-delay: 120ms, 1250ms; }
+.splash[data-mode="full"] .sp-lid { animation: sp-drop 450ms var(--ease-out) both; }
+.splash[data-mode="full"] .sp-stem { animation: sp-fill 400ms 80ms var(--ease-out) both; }
+.splash[data-mode="full"] .sp-bowl { animation: sp-pop 380ms 280ms var(--ease-out) both; }
+.splash[data-mode="full"] .sp-base { animation: sp-pop 380ms 450ms var(--ease-out) both; }
+.splash[data-mode="full"] .sp-word { animation: sp-rise 500ms 600ms var(--ease-out) both; }
+.splash[data-mode="full"] .sp-logo { animation: sp-zoom 350ms 1250ms ease-in forwards; }
+.splash[data-mode="full"] { animation: sp-out 350ms 1280ms ease-in forwards; }
+
+.splash[data-mode="quick"] .sp-e, .splash[data-mode="quick"] .sp-p, .splash[data-mode="quick"] .sp-word { animation: sp-show 150ms ease-out forwards; }
+.splash[data-mode="quick"] { animation: sp-out 300ms 280ms ease-in forwards; }
+
+@media (prefers-reduced-motion: reduce) {
+  .splash[data-mode] .sp-e, .splash[data-mode] .sp-p, .splash[data-mode] .sp-word, .splash[data-mode] .sp-logo { animation: sp-show 1ms forwards; }
+}
+
+/* Ouvindo: anéis respirando atrás do microfone */
+@keyframes listen { 0%, 100% { transform: scale(0.92); } 50% { transform: scale(1.05); } }
+.listen-ring { animation: listen 1.6s ease-in-out infinite; }
