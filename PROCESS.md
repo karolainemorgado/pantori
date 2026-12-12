@@ -115,3 +115,9 @@ Registro de cada sessão, para o case. Atualizado ao fim de cada sessão.
 
 - Rodei cerca de 50 passos no celular e no desktop (abertura, conta, casa, Home, Pantry, adicionar, List, Recipes, Settings, Used something?). Nenhum erro de página.
 - Corrigido: "Used some" e "I cooked this" tiravam 1 grama ("500 g" virava "499 g"), agora peso e volume viram "Some left"; o nome e o email da conta criada aparecem na Home, em Settings e em "added by"; a lista não aceita item repetido (avisa "already on the list"); Join a home só aceita o código da casa de exemplo; página 404 com o visual do app; Delete no celular não abre por cima do detalhe; contorno duplo nos campos ao focar.
+
+## 12 dez 2026 (noite): GitHub e demo na Vercel
+
+- Repositório público: https://github.com/karolainemorgado/pantori. Criado e enviado pelo Claude, com o GitHub já conectado no Mac.
+- Decisão da Karol: público, mas sem nada pessoal. Brief, CLAUDE.md e AGENTS.md ficaram fora (no `.gitignore`) e continuam só no Mac. Antes de enviar, busca no conteúdo por email, sobrenome, família e busca de emprego: nada encontrado.
+- Demo: https://pantori-rho.vercel.app, publicada pela Karol na Vercel (importando o repositório). Conferida no celular e no desktop: splash, onboarding, Welcome, Home, Pantry, List, Recipes, Settings, adicionar e Used something? carregam; página 404 funciona.
