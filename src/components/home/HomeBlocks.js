@@ -84,7 +84,7 @@ export function CookTonight({ recipes, items, today, lg, className }) {
             href="/recipes"
             className={cn(
               "press relative flex flex-col justify-between overflow-hidden rounded-block bg-ink p-5 text-white",
-              lg ? "h-[148px]" : "h-[128px] w-[200px]",
+              lg ? "h-[128px]" : "h-[128px] w-[200px]",
             )}
           >
             <span aria-hidden className="absolute -right-8 -bottom-10 size-28 rounded-full bg-ultramar-700" />
@@ -111,7 +111,7 @@ function RecipeTile({ recipe, match, lg }) {
       className={cn(
         "press relative block overflow-hidden rounded-block",
         ready ? "bg-brand text-white" : "bg-brand-subtle text-fg",
-        lg ? "h-[148px]" : "h-[128px] w-[292px]",
+        lg ? "h-[128px]" : "h-[128px] w-[292px]",
       )}
     >
       {/* elipses: uma grande atrás da foto e uma pequena embaixo */}

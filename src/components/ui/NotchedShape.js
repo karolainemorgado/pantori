@@ -13,9 +13,11 @@ function notchedPath(w, h, r, nw, nh, corner, bump) {
   if (bump) {
     const { h: B, s } = bump;
     const k = 36 * s;
+    // onde a subida começa, os dois pontos de controle e onde ela chega no alto (distância da direita)
+    const [x0, x1, x2, x3] = bump.xs ?? [214 * s, 174 * s, 162 * s, 114 * s];
     top = [
-      `M0 ${r}`, arc(r, 0), `H${w - 214 * s}`,
-      `C${w - 174 * s} 0 ${w - 162 * s} ${-B} ${w - 114 * s} ${-B}`,
+      `M0 ${r}`, arc(r, 0), `H${w - x0}`,
+      `C${w - x1} 0 ${w - x2} ${-B} ${w - x3} ${-B}`,
       `H${w - k}`, `C${w - k * 0.4478} ${-B} ${w} ${-B + k * 0.3856} ${w} ${-B + k}`,
     ];
   } else {
@@ -69,6 +71,17 @@ const SHAPES = {
         { cx: w - 146, cy: 50, r: 98, fill: "var(--ultramar-400)" },
         { cx: w - 7, cy: h - 30, r: 133, fill: "var(--ultramar-500)" },
         { cx: 10, cy: h + 10, r: 130, fill: "var(--ultramar-700)" },
+      ],
+    },
+  },
+  // Hero largo do desktop (Recipes): a subida é mais longa e o círculo claro fica sob a foto.
+  wide: {
+    lg: {
+      r: 28, nw: 84, nh: 84, corner: "br", fill: "var(--ultramar-600)", bump: { h: 40, s: 1.4, xs: [420, 360, 350, 280] },
+      circles: (w, h) => [
+        { cx: w - 60, cy: h - 10, r: 120, fill: "var(--ultramar-500)" },
+        { cx: 0, cy: h + 20, r: 140, fill: "var(--ultramar-700)" },
+        { cx: w - 230, cy: 105, r: 135, fill: "var(--ultramar-400)" },
       ],
     },
   },
@@ -143,7 +156,7 @@ export function NotchedShape({ variant = "hero", size = "md", initial = { w: 350
   const [ref, { w, h }] = useSize(initial);
   const id = useId();
   const s = SHAPES[variant][size];
-  const curve = (bump ?? variant === "compact") ? s.bump : null;
+  const curve = (bump ?? (variant === "compact" || variant === "wide")) ? s.bump : null;
   const B = curve ? curve.h : 0;
   useScrollParallax(ref, !still);
   return (

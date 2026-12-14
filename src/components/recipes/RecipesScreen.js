@@ -92,7 +92,7 @@ export function RecipesScreen() {
   return (
     <Page>
       {header}
-      <div className={cn("lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-end lg:gap-5", state === "idle" ? "mt-[60px] lg:mt-[72px]" : "mt-6")}>{top}</div>
+      <div className={cn(state === "idle" ? "mt-[60px] lg:mt-[72px]" : "mt-6 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-end lg:gap-5")}>{top}</div>
       {recipes.length === 0 ? (
         <NoRecipes />
       ) : (
@@ -115,7 +115,7 @@ export function RecipesScreen() {
           {shown.length === 0 ? (
             <p className="mt-6 text-[15px] text-neutral-600">No saved recipes here yet.</p>
           ) : (
-            <ul className="mt-4 flex flex-col gap-3 lg:grid lg:grid-cols-3 lg:gap-4">
+            <ul className="mt-4 flex flex-col gap-3 lg:grid lg:grid-cols-3 lg:gap-5">
               {shown.map((r, n) => (
                 <li key={r.id} className="enter-rise vt-row" style={{ "--i": n, ...rowStyle(r.id) }}>
                   <RecipeCard recipe={r} items={items} today={today} />
@@ -137,10 +137,55 @@ function Page({ children }) {
   return <div className="px-5 pt-12 pb-36 lg:px-0 lg:pt-5 lg:pb-10">{children}</div>;
 }
 
-function Hero({ first, onGenerate }) {
+function Hero(props) {
   return (
-    <section aria-label="Get a recipe">
-      <div className="relative h-[236px] text-white lg:h-[236px]">
+    <>
+      <MobileHero {...props} />
+      <WideHero {...props} />
+    </>
+  );
+}
+
+// Desktop: o hero ocupa o grid inteiro, título grande à esquerda e os tomates sobre um círculo claro.
+function WideHero({ first, onGenerate }) {
+  return (
+    <section aria-label="Get a recipe" className="hidden lg:block">
+      <div className="relative h-[260px] text-white">
+        <NotchedShape variant="wide" size="lg" initial={{ w: 1120, h: 260 }} />
+        <img
+          src="/food/tomatoes.webp"
+          alt=""
+          aria-hidden
+          draggable={false}
+          className="food-float pointer-events-none absolute -top-24 right-[80px] w-[290px] select-none"
+        />
+        <div className="relative px-9 pt-9">
+          <p className="text-base font-medium text-powder-200">Cook with what you have</p>
+          <p className="mt-2 text-[40px] leading-[48px] font-semibold tracking-[-0.02em]">
+            Get a recipe from
+            <br />
+            what&apos;s in your pantry
+          </p>
+        </div>
+        {first.length > 0 && (
+          <ul className="absolute bottom-9 left-9 flex gap-2">
+            {first.slice(0, 2).map((i) => (
+              <li key={i.id}>
+                <Chip variant="onBrand">{i.name}</Chip>
+              </li>
+            ))}
+          </ul>
+        )}
+        <CircleButton icon={Sparkles} size={72} tone="brand" label="Generate a recipe" onClick={onGenerate} className="absolute right-0 bottom-0" />
+      </div>
+    </section>
+  );
+}
+
+function MobileHero({ first, onGenerate }) {
+  return (
+    <section aria-label="Get a recipe" className="lg:hidden">
+      <div className="relative h-[236px] text-white">
         <NotchedShape variant="hero" bump initial={{ w: 350, h: 236 }} />
         <img
           src="/food/tomatoes.webp"
@@ -149,14 +194,14 @@ function Hero({ first, onGenerate }) {
           draggable={false}
           className="food-float pointer-events-none absolute -top-[90px] -right-3 w-[150px] select-none"
         />
-        <div className="relative p-[22px] lg:p-7">
+        <div className="relative p-[22px]">
           <p className="text-sm font-medium text-powder-200">Cook with what you have</p>
-          <p className="mt-2 max-w-[190px] text-[24px] leading-[30px] font-semibold tracking-[-0.01em] lg:max-w-[230px] lg:text-[28px] lg:leading-9">
+          <p className="mt-2 max-w-[190px] text-[24px] leading-[30px] font-semibold tracking-[-0.01em]">
             Get a recipe from what&apos;s in your pantry
           </p>
         </div>
         {first.length > 0 && (
-          <ul className="absolute bottom-[22px] left-[22px] flex gap-2 lg:bottom-7 lg:left-7">
+          <ul className="absolute bottom-[22px] left-[22px] flex gap-2">
             {first.slice(0, 2).map((i) => (
               <li key={i.id}>
                 <Chip variant="onBrand">{i.name}</Chip>
