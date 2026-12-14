@@ -16,7 +16,7 @@ export function Splash() {
 
   useEffect(() => {
     const path = window.location.pathname;
-    if (path.startsWith("/dev")) {
+    if (path.startsWith("/dev") || path.startsWith("/preview")) {
       setDone(true); // eslint-disable-line react-hooks/set-state-in-effect
       return;
     }
