@@ -11,6 +11,7 @@ import { NotchedShape } from "@/components/ui/NotchedShape";
 import { MOCK_SESSION } from "@/lib/data/mock";
 import { usePantry } from "@/lib/store/PantryStore";
 import { cn } from "@/lib/cn";
+import { IS_DEMO, DEMO_SIGNIN, DEMO_SIGNUP } from "@/lib/mode";
 
 // Telas de acesso e casa. Ainda sem conta de verdade: os botões só levam à próxima tela.
 // O login próprio com email e senha (e o banco) entra quando a Karol confirmar.
@@ -117,11 +118,12 @@ export function DemoLink({ className }) {
 // Email e senha, com conferência simples antes de seguir.
 function AccountForm({ mode }) {
   const router = useRouter();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const signup = mode === "signup";
+  const demo = IS_DEMO ? (signup ? DEMO_SIGNUP : DEMO_SIGNIN) : null;
+  const [email, setEmail] = useState(demo?.email ?? "");
+  const [password, setPassword] = useState(demo?.password ?? "");
   const [errors, setErrors] = useState({});
   const [forgot, setForgot] = useState(false);
-  const signup = mode === "signup";
 
   function submit(e) {
     e.preventDefault();
@@ -264,7 +266,7 @@ export function SetUpHomeScreen({ step }) {
 export function NameHomeScreen() {
   const router = useRouter();
   const { actions } = usePantry();
-  const [name, setName] = useState("");
+  const [name, setName] = useState(IS_DEMO ? MOCK_SESSION.home.name : "");
   const [error, setError] = useState(null);
   function submit(e) {
     e.preventDefault();
@@ -344,7 +346,7 @@ export function InviteScreen() {
 
 export function JoinScreen() {
   const router = useRouter();
-  const [code, setCode] = useState("");
+  const [code, setCode] = useState(IS_DEMO ? MOCK_SESSION.home.code : "");
   const [error, setError] = useState(null);
   const clean = code.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
   function submit(e) {

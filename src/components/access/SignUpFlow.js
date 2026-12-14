@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { MOCK_SESSION } from "@/lib/data/mock";
 import { usePantry } from "@/lib/store/PantryStore";
 import { cn } from "@/lib/cn";
+import { IS_DEMO, DEMO_SIGNUP } from "@/lib/mode";
 
 // Criação de conta em 3 passos: nome, email e senha, e a casa (Set up your home).
 // Ainda sem conta de verdade: o nome fica no navegador e o email de exemplo da demo conta como "já usado".
@@ -33,7 +34,7 @@ export function SignUpNameScreen() {
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    setName(sessionStorage.getItem(NAME_KEY) ?? ""); // eslint-disable-line react-hooks/set-state-in-effect
+    setName(sessionStorage.getItem(NAME_KEY) ?? (IS_DEMO ? DEMO_SIGNUP.name : "")); // eslint-disable-line react-hooks/set-state-in-effect
   }, []);
 
   function submit(e) {
@@ -83,8 +84,8 @@ const RULES = [
 export function SignUpAccountScreen() {
   const router = useRouter();
   const { actions } = usePantry();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [email, setEmail] = useState(IS_DEMO ? DEMO_SIGNUP.email : "");
+  const [password, setPassword] = useState(IS_DEMO ? DEMO_SIGNUP.password : "");
   const [tried, setTried] = useState(false);
   const [emailError, setEmailError] = useState(null); // "format" | "taken"
 

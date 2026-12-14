@@ -2,6 +2,8 @@
 
 Web app de despensa para casas compartilhadas. Next.js 16 (App Router), JavaScript e Tailwind 4.
 
+Demo: https://app-pantori.vercel.app/
+
 ## Rodar no computador
 
 Precisa do Node.js 20.9 ou mais novo.

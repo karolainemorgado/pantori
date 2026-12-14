@@ -120,4 +120,4 @@ Registro de cada sessão, para o case. Atualizado ao fim de cada sessão.
 
 - Repositório público: https://github.com/karolainemorgado/pantori. Criado e enviado pelo Claude, com o GitHub já conectado no Mac.
 - Decisão da Karol: público, mas sem nada pessoal. Brief, CLAUDE.md e AGENTS.md ficaram fora (no `.gitignore`) e continuam só no Mac. Antes de enviar, busca no conteúdo por email, sobrenome, família e busca de emprego: nada encontrado.
-- Demo: https://pantori-rho.vercel.app, publicada pela Karol na Vercel (importando o repositório). Conferida no celular e no desktop: splash, onboarding, Welcome, Home, Pantry, List, Recipes, Settings, adicionar e Used something? carregam; página 404 funciona.
+- Demo: https://app-pantori.vercel.app, publicada pela Karol na Vercel (importando o repositório). Conferida no celular e no desktop: splash, onboarding, Welcome, Home, Pantry, List, Recipes, Settings, adicionar e Used something? carregam; página 404 funciona.
