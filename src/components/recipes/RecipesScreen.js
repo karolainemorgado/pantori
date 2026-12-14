@@ -146,18 +146,18 @@ function Hero(props) {
   );
 }
 
-// Desktop: o hero ocupa o grid inteiro, título grande à esquerda e os tomates sobre um círculo claro.
+// Desktop: o hero ocupa o grid inteiro, título grande à esquerda e a tábua com ingredientes sobre um círculo claro.
 function WideHero({ first, onGenerate }) {
   return (
     <section aria-label="Get a recipe" className="hidden lg:block">
       <div className="relative h-[260px] text-white">
         <NotchedShape variant="wide" size="lg" initial={{ w: 1120, h: 260 }} />
         <img
-          src="/food/tomatoes.webp"
+          src="/food/cutting-board.webp"
           alt=""
           aria-hidden
           draggable={false}
-          className="food-float pointer-events-none absolute -top-24 right-[80px] w-[290px] select-none"
+          className="food-float pointer-events-none absolute -top-[60px] right-[99px] w-[261px] select-none"
         />
         <div className="relative px-9 pt-9">
           <p className="text-base font-medium text-powder-200">Cook with what you have</p>
@@ -185,14 +185,14 @@ function WideHero({ first, onGenerate }) {
 function MobileHero({ first, onGenerate }) {
   return (
     <section aria-label="Get a recipe" className="lg:hidden">
-      <div className="relative h-[236px] text-white">
-        <NotchedShape variant="hero" bump initial={{ w: 350, h: 236 }} />
+      <div className="relative h-[204px] text-white">
+        <NotchedShape variant="hero" bump initial={{ w: 350, h: 204 }} />
         <img
-          src="/food/tomatoes.webp"
+          src="/food/cutting-board.webp"
           alt=""
           aria-hidden
           draggable={false}
-          className="food-float pointer-events-none absolute -top-[90px] -right-3 w-[150px] select-none"
+          className="food-float pointer-events-none absolute -top-[65px] right-0 w-[163px] select-none"
         />
         <div className="relative p-[22px]">
           <p className="text-sm font-medium text-powder-200">Cook with what you have</p>

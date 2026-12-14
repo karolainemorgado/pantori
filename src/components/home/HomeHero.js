@@ -8,7 +8,7 @@ import { Odometer } from "@/components/ui/Odometer";
 import { ARRIVAL, landAt } from "./Arrivals";
 
 // Hero "In your kitchen" (Warm): quantos itens há em casa e o que mudou na semana.
-// O topo sobe numa curva à direita, onde fica a alface recortada sobre um círculo claro.
+// O topo sobe numa curva à direita, onde fica o saco de compras recortado sobre um círculo claro.
 // O botão do encaixe abre o scan da nota. "lg" é a versão do desktop.
 export function KitchenHero({ kitchen, arrivals, size = "md", className }) {
   const lg = size === "lg";
@@ -19,16 +19,16 @@ export function KitchenHero({ kitchen, arrivals, size = "md", className }) {
 
   return (
     <section className={className} aria-label="In your kitchen">
-      <div className={cn("relative", lg ? "h-80" : "h-[236px]")}>
-        <NotchedShape variant="hero" bump size={size} initial={lg ? { w: 550, h: 320 } : { w: 350, h: 236 }} />
+      <div className={cn("relative", lg ? "h-80" : "h-[204px]")}>
+        <NotchedShape variant="hero" bump size={size} initial={lg ? { w: 550, h: 320 } : { w: 350, h: 204 }} />
         <img
-          src="/food/lettuce.webp"
+          src="/food/grocery-bag.webp"
           alt=""
           aria-hidden
           draggable={false}
           className={cn(
             "food-float pointer-events-none absolute select-none",
-            lg ? "-top-[136px] -right-6 w-[236px]" : "-top-[96px] -right-[18px] w-[172px]",
+            lg ? "-top-[72px] right-[82px] h-[210px]" : "-top-[62px] right-[43px] h-[158px]",
           )}
         />
         <div className={cn("relative text-white", lg ? "p-7" : "p-[22px]")}>
