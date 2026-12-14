@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import { Check, ChefHat, Plus, ScanLine, Users } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { EmptyShapes } from "@/components/ui/EmptyShapes";
+import { useWhiteTone } from "@/lib/useTone";
+import { CompactHero } from "@/components/ui/CompactHero";
 import { NotchedShape } from "@/components/ui/NotchedShape";
 import { Sheet } from "@/components/ui/Sheet";
 import { ReceiptDrawing } from "@/components/add/ReceiptFlow";
@@ -17,6 +19,7 @@ import { afterSheet, animate, rowStyle } from "@/lib/motion";
 // Lista de compras da casa: campo para adicionar, "To buy", "Checked" e "Done shopping".
 export function ListScreen() {
   const { list, ready, today, actions } = usePantry();
+  useWhiteTone();
   const router = useRouter();
   const [text, setText] = useState("");
   const [doneOpen, setDoneOpen] = useState(false);
@@ -41,21 +44,27 @@ export function ListScreen() {
     } else afterSheet(() => actions.clearChecked());
   }
 
-  const subtitle = list.length === 0 ? "Nothing to buy yet" : `${toBuy.length} to buy · shared with your home`;
-
   return (
     <div className="px-5 pt-12 pb-36 lg:px-0 lg:pt-5 lg:pb-10">
       <div className="flex items-center justify-between">
         <div className="leading-tight">
           <h1 className="text-[30px] font-semibold tracking-[-0.02em] lg:text-[40px]">List</h1>
-          <p className="mt-0.5 text-sm font-medium text-neutral-500">{subtitle}</p>
+          <p className="mt-0.5 hidden text-sm font-medium text-neutral-500 lg:block">
+            {list.length === 0 ? "Nothing to buy yet" : `${toBuy.length} to buy · shared with your home`}
+          </p>
         </div>
         <Link href="/settings" aria-label="People at home" className="flex size-11 items-center justify-center rounded-full bg-surface text-fg lg:hidden">
           <Users size={20} strokeWidth={2} aria-hidden />
         </Link>
       </div>
 
-      <form onSubmit={add} className="mt-6 flex h-14 items-center rounded-full bg-surface pr-1.5 pl-5 lg:max-w-[640px]">
+      <CompactHero
+        label="Shared with your home"
+        count={toBuy.length}
+        lines={[toBuy.length === 1 ? "item" : "items", "to buy"]}
+        className="mt-[42px] lg:hidden"
+      />
+      <form onSubmit={add} className="mt-4 lg:mt-6 flex h-14 items-center rounded-full bg-surface pr-1.5 pl-5 lg:max-w-[640px]">
         <input
           value={text}
           onChange={(e) => setText(e.target.value)}
@@ -195,7 +204,7 @@ function ScanCard({ className }) {
       <div className="relative p-7 pr-24">
         <p className="text-sm font-medium text-powder-200">Back from the shop?</p>
         <p className="mt-2 text-[26px] leading-8 font-semibold tracking-[-0.01em]">Scan the receipt and add it all at once</p>
-        <p className="mt-3 text-[13px] text-white/90">Checked items go straight to the pantry.</p>
+        <p className="mt-3 text-[13px] text-white/90">What you bought gets checked off the list.</p>
       </div>
       <span className="absolute right-0 bottom-0 flex size-[62px] items-center justify-center rounded-full bg-surface text-brand">
         <ScanLine size={24} strokeWidth={2} aria-hidden />

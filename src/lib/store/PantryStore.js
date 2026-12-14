@@ -1,12 +1,12 @@
 "use client";
 
 import { createContext, useContext, useState, useSyncExternalStore } from "react";
-import { seedItems, seedList, startOfToday } from "@/lib/data/mock";
+import { seedEvents, seedItems, seedList, seedRecipes, startOfToday } from "@/lib/data/mock";
 
 // Estado do app guardado no navegador (localStorage). É o que o modo demo usa.
 // A versão de casa troca isto por um banco (SQLite), sem mudar as telas.
 
-const STORAGE_KEY = "pantori:v2"; // v2: entrou a lista de compras de exemplo
+const STORAGE_KEY = "pantori:v4"; // v4: dados de demo revisados (estoque, receitas e lista batendo)
 const StoreContext = createContext(null);
 
 // Nome da pessoa com inicial maiúscula em cada palavra ("karol" vira "Karol").
@@ -22,7 +22,8 @@ function revive(raw) {
     settings: settings.userName ? { ...settings, userName: properName(settings.userName) } : settings,
     items: data.items.map((i) => ({ ...i, expiresOn: new Date(i.expiresOn), addedOn: new Date(i.addedOn) })),
     list: data.list.map((l) => ({ ...l, addedOn: new Date(l.addedOn) })),
-    recipes: data.recipes ?? [],
+    recipes: (data.recipes ?? []).filter((r) => r.source),
+    generated: data.generated ?? null,
   };
 }
 
@@ -30,15 +31,20 @@ function revive(raw) {
 function initialData(initial) {
   let items = [];
   let list = [];
+  let recipes = [];
+  let events = [];
   if (initial === "seed") {
     items = seedItems();
     list = seedList();
+    recipes = seedRecipes();
+    events = seedEvents();
   } else if (initial?.shiftDays != null) items = seedItems(undefined, initial.shiftDays);
   return {
     items,
     list,
-    recipes: [], // últimas ideias geradas
-    events: [], // used / finished / thrown, para o resumo do mês
+    recipes, // receitas salvas: source "own" (da casa) ou "ai" (gerada e salva)
+    generated: null, // última receita gerada pela IA, ainda não salva
+    events, // used / finished / thrown, para o resumo do mês
     settings: { alwaysAddFinished: false },
   };
 }
@@ -180,7 +186,16 @@ function createStore({ initial, persist, user }) {
         addedOn: new Date(),
         source,
       }));
-      change((d) => ({ ...d, items: [...d.items, ...stamped] }), message);
+      // Comprou (nota ou foto)? O que estava na lista com o mesmo nome fica riscado.
+      const bought = new Set(source === "manual" ? [] : stamped.map((i) => i.name.toLowerCase()));
+      change(
+        (d) => ({
+          ...d,
+          items: [...d.items, ...stamped],
+          list: d.list.map((l) => (bought.has(l.name.toLowerCase()) ? { ...l, checked: true } : l)),
+        }),
+        message,
+      );
       return stamped;
     },
     updateItem(id, patch) {
@@ -210,8 +225,28 @@ function createStore({ initial, persist, user }) {
       const n = snapshot.data.list.filter((l) => l.checked).length;
       change((d) => ({ ...d, list: d.list.filter((l) => !l.checked) }), `${n} ${n === 1 ? "item" : "items"} cleared from the list`);
     },
-    setRecipes(recipes) {
-      change((d) => ({ ...d, recipes }));
+    // Receita gerada pela IA: fica separada até a pessoa salvar.
+    setGenerated(recipe) {
+      change((d) => ({ ...d, generated: recipe }));
+    },
+    // Salva (nova ou editada). Devolve o id.
+    saveRecipe(recipe) {
+      const id = recipe.id ?? `r-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+      const exists = snapshot.data.recipes.some((r) => r.id === id);
+      const saved = { ...recipe, id, savedOn: recipe.savedOn ?? new Date().toISOString() };
+      change(
+        (d) => ({
+          ...d,
+          recipes: exists ? d.recipes.map((r) => (r.id === id ? saved : r)) : [saved, ...d.recipes],
+          generated: d.generated?.id === id ? null : d.generated,
+        }),
+        exists ? `${saved.title} updated` : `${saved.title} saved to your recipes`,
+      );
+      return id;
+    },
+    deleteRecipe(id) {
+      const title = snapshot.data.recipes.find((r) => r.id === id)?.title ?? "Recipe";
+      change((d) => ({ ...d, recipes: d.recipes.filter((r) => r.id !== id) }), `${title} deleted`);
     },
     // "Add N missing to list" da receita.
     addManyToList(names, source) {

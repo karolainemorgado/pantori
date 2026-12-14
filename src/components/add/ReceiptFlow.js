@@ -17,6 +17,7 @@ import { usePantry } from "@/lib/store/PantryStore";
 import { cn } from "@/lib/cn";
 import { CountUp } from "@/components/ui/CountUp";
 import { IS_DEMO } from "@/lib/mode";
+import { saveArrivals } from "@/components/home/Arrivals";
 
 const COPY = {
   receipt: {
@@ -67,7 +68,7 @@ export function ReceiptFlow({ mode = "receipt" }) {
   const router = useRouter();
   const params = useSearchParams();
   const simulate = params.get("simulate") || undefined;
-  const { today, actions, ready } = usePantry();
+  const { items: pantryItems, today, actions, ready } = usePantry();
   const [step, setStep] = useState("tip");
   const [rows, setRows] = useState([]);
   const [error, setError] = useState(null);
@@ -120,6 +121,7 @@ export function ReceiptFlow({ mode = "receipt" }) {
         estimated: r.estimated,
       }));
     const n = items.length;
+    saveArrivals(items, pantryItems.length);
     const stamped = actions.addItems(items, { source: mode, message: `${n} ${n === 1 ? "item" : "items"} added to the pantry` });
     actions.dismissToast();
     startTransition(() => {
@@ -204,8 +206,8 @@ export function ReceiptFlow({ mode = "receipt" }) {
         <FlowHeader title={copy.title} onBack={close} />
         <Done items={added} today={today} />
         <div className="mt-auto flex flex-col gap-2.5 pt-8">
-          <Button as={Link} href="/pantry">
-            See pantry
+          <Button as={Link} href="/">
+            Done
           </Button>
           <Button variant="secondary" onClick={() => startTransition(() => setStep("tip"))}>
             {copy.another}

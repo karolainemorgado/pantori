@@ -1,8 +1,7 @@
-// Ideias de receita a partir do que vence primeiro.
-// Por enquanto devolve receitas de exemplo (as três do Figma). A geração de verdade
+// Receitas: as da casa (criadas pela pessoa) e as geradas pela IA a partir da despensa.
+// A geração ainda devolve receitas de exemplo, uma por vez. A geração de verdade
 // (Gemini Flash, como o brief define) entra numa rota de servidor quando a Karol confirmar.
-// Os passos de "Spinach and cheddar omelette" e "Chicken fried rice" são texto de exemplo,
-// só para a demo ter algo para abrir; o Figma só detalha a primeira receita.
+// Os passos de "Spinach and cheddar omelette" e "Chicken fried rice" são texto de exemplo.
 
 import { daysUntil } from "@/lib/expiry";
 
@@ -25,7 +24,7 @@ const SAMPLES = [
       { name: "Chicken thighs", key: "chicken" },
       { name: "Cheddar", key: "cheddar" },
       { name: "Butter", key: "butter" },
-      { name: "Pasta", key: "pasta" },
+      { name: "Pasta", key: "pasta|spaghetti|penne|fusilli" },
       { name: "Parmesan", key: "parmesan" },
     ],
     steps: [
@@ -85,13 +84,40 @@ export function pickFirstItems(items, today) {
     .slice(0, 3);
 }
 
-export async function generateRecipes(items, { simulate, round = 0 } = {}) {
+// Gera UMA receita com o que vence primeiro. "Try another" pede a próxima.
+export async function generateRecipe(items, { simulate, round = 0 } = {}) {
   await wait(2200);
   if (simulate === "limit") throw new RecipeError("limit");
   if (items.length < 3) throw new RecipeError("empty");
-  // "Generate others" gira a ordem, até a geração de verdade existir.
-  const n = round % SAMPLES.length;
-  return [...SAMPLES.slice(n), ...SAMPLES.slice(0, n)];
+  const sample = SAMPLES[round % SAMPLES.length];
+  return { ...sample, id: `ai-${sample.id}-${Date.now().toString(36)}`, source: "ai" };
+}
+
+// "2 eggs" vira { qty: "2", name: "Eggs" }; "150 g flour" vira { qty: "150 g", name: "Flour" }.
+const UNITS = "g|gr|grams?|kg|mg|ml|l|litres?|liters?|tsp|tbsp|cups?|cans?|tins?|cloves?|slices?|pinch|handful|bunch|packs?|bags?|pots?";
+export function parseIngredient(text) {
+  const t = text.trim().replace(/\s+/g, " ");
+  const m = new RegExp(`^(\\d+(?:[.,/]\\d+)?|[½¼¾]|a|an|one|two|three)\\s*(${UNITS})?\\.?\\s+(?:of\\s+)?(.+)$`, "i").exec(t);
+  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  if (!m) return { qty: "", name: cap(t) };
+  const qty = [m[1], m[2]].filter(Boolean).join(" ");
+  return { qty, name: cap(m[3]) };
+}
+
+const norm = (s) => s.toLowerCase().replace(/[^a-z\s]/g, " ").trim();
+const singular = (w) => w.replace(/ies$/, "y").replace(/(oes|ches|shes)$/, (m) => m.slice(0, -2)).replace(/([^s])s$/, "$1");
+const words = (s) => norm(s).split(/\s+/).filter((w) => w.length >= 3).map(singular);
+
+// Um ingrediente bate com um item da despensa? As de exemplo usam uma chave;
+// as da casa comparam a palavra principal (a última): "Milk" bate com "Whole milk".
+export function ingredientMatches(ing, itemName) {
+  if (/coconut|oat/i.test(itemName) && !/coconut|oat/i.test(ing.name)) return false;
+  if (ing.key) return new RegExp(`\\b${ing.key}`, "i").test(itemName);
+  const a = words(ing.name);
+  const b = words(itemName);
+  const headA = a.at(-1);
+  const headB = b.at(-1);
+  return Boolean((headA && b.includes(headA)) || (headB && a.includes(headB)));
 }
 
 // Liga cada ingrediente a um item da despensa (o que vence primeiro ganha).
@@ -100,11 +126,10 @@ export function matchRecipe(recipe, items, today) {
   const have = [];
   const need = [];
   for (const ing of recipe.ingredients) {
-    const re = new RegExp(`\\b${ing.key}`, "i");
-    const item = sorted.find((i) => re.test(i.name) && !/coconut|oat/i.test(i.name));
+    const item = sorted.find((i) => ingredientMatches(ing, i.name));
     if (item) have.push({ ...ing, item, days: daysUntil(item.expiresOn, today) });
     else need.push(ing);
   }
   const usesFirst = have.filter((h) => h.days >= 0 && h.days <= 7).sort((a, b) => a.days - b.days);
-  return { have, need, usesFirst };
+  return { have, need, usesFirst, ready: need.length === 0 };
 }

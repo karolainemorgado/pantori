@@ -10,14 +10,17 @@ export class ReceiptError extends Error {
   }
 }
 
+// A nota de exemplo é a compra da lista de compras da demo (mais massa e frutas vermelhas),
+// para não repetir o que já está na despensa.
 const SAMPLE_RECEIPT = [
-  { name: "Whole milk", quantity: "2 cartons", place: "fridge", inDays: 7 },
-  { name: "Baby spinach", quantity: "1 bag", place: "fridge", inDays: 4 },
-  { name: "Chicken thighs", quantity: "500 g", place: "fridge", inDays: 3 },
+  { name: "Bananas", quantity: "6", place: "pantry", inDays: 5 },
+  { name: "Tomatoes", quantity: "500 g", place: "fridge", inDays: 6 },
+  { name: "Greek yogurt", quantity: "2 pots", place: "fridge", inDays: 14 },
   { name: "Paper towels", quantity: "1 pack", place: "pantry", inDays: 0, food: false },
-  { name: "Sourdough bread", quantity: "1 loaf", place: "pantry", inDays: 4 },
-  { name: "Cheddar", quantity: "200 g", place: "fridge", inDays: 30 },
-  { name: "Frozen peas", quantity: "1 bag", place: "freezer", inDays: 80 },
+  { name: "Olive oil", quantity: "500 ml", place: "pantry", inDays: 365 },
+  { name: "Oat milk", quantity: "1 carton", place: "pantry", inDays: 90 },
+  { name: "Spaghetti", quantity: "500 g", place: "pantry", inDays: 365 },
+  { name: "Frozen berries", quantity: "1 bag", place: "freezer", inDays: 180 },
 ];
 
 const SAMPLE_PRODUCT = [{ name: "Greek yogurt", quantity: "1 pot", place: "fridge", inDays: 7 }];

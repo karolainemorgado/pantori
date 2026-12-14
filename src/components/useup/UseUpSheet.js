@@ -115,7 +115,7 @@ function Body({ startListening, text }) {
             submit();
           }
         }}
-        placeholder="e.g. ate 2 bananas and finished the milk"
+        placeholder="e.g. used 2 eggs and finished the milk"
         aria-label="What did you use?"
         rows={3}
         className={cn(
@@ -167,7 +167,7 @@ export function UseUpBar({ className }) {
     <div className={cn("relative flex h-16 items-center rounded-row bg-surface pr-2.5 pl-[18px]", className)}>
       <button type="button" onClick={() => useUpUI.open()} className="min-w-0 flex-1 text-left leading-tight after:absolute after:inset-0 after:content-['']">
         <span className="block text-base font-semibold text-fg">Used something?</span>
-        <span className="mt-1 block truncate text-[13px] text-neutral-600">Say or type it, like “ate 2 bananas”</span>
+        <span className="mt-1 block truncate text-[13px] text-neutral-600">Say or type it, like “used 2 eggs”</span>
       </button>
       <button
         type="button"

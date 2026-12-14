@@ -11,7 +11,7 @@ const WEEKDAY_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const bySoonest = (a, b) => a.expiresOn - b.expiresOn;
 
 // Tudo o que a Home mostra, calculado a partir da lista de itens.
-export function buildHome(items, today) {
+export function buildHome(items, today, { list = [], recipes = [], events = [] } = {}) {
   const sorted = [...items].sort(bySoonest);
   const days = (i) => daysUntil(i.expiresOn, today);
 
@@ -50,8 +50,29 @@ export function buildHome(items, today) {
   // "Coming up": o que vence em até 7 dias, vencidos primeiro. Se não houver, "Next up" com os próximos.
   const comingUp = week.length > 0 ? { title: "Coming up", items: week } : { title: "Next up", items: sorted };
 
+  // Resumo da casa (hero "In your kitchen"): o que entrou e o que acabou nos últimos 7 dias.
+  const weekAgo = today.getTime() - 7 * 86400000;
+  const kitchen = {
+    count: items.length,
+    addedWeek: items.filter((i) => i.addedOn.getTime() >= weekAgo).length,
+    usedUp: events.filter((e) => e.type === "finished" && new Date(e.at).getTime() >= weekAgo).length,
+  };
+
+  // "Use soon": vencidos e o que vence em até 7 dias.
+  const useSoon = week;
+  const recent = [...items].sort((a, b) => b.addedOn - a.addedOn).slice(0, 3);
+  const shortcuts = {
+    toBuy: list.filter((l) => !l.checked).length,
+    mine: recipes.filter((r) => r.source === "own").length,
+    fromAi: recipes.filter((r) => r.source === "ai").length,
+  };
+
   return {
     empty: items.length === 0,
+    kitchen,
+    useSoon,
+    recent,
+    shortcuts,
     hero,
     strip,
     weekCount,

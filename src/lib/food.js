@@ -18,6 +18,7 @@ export const CATEGORY_LABEL = {
 };
 
 const KEYWORDS = [
+  ["other", /(oat|almond|soy|coconut|rice) milk|\boil\b/],
   ["eggs", /\begg/],
   ["dairy", /milk|yog(h)?urt|cheese|cheddar|butter|cream|kefir|mozzarella|parmesan/],
   ["greens", /spinach|lettuce|salad|kale|rocket|arugula|herb|basil|parsley|coriander/],

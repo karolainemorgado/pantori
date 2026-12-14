@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowUpDown, X } from "lucide-react";
+import { ArrowUpDown, SlidersHorizontal, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { EmptyShapes } from "@/components/ui/EmptyShapes";
@@ -13,7 +13,12 @@ import { afterSheet, animate, rowStyle } from "@/lib/motion";
 import { SearchField } from "@/components/ui/SearchField";
 import { Sheet } from "@/components/ui/Sheet";
 import { cn } from "@/lib/cn";
-import { daysUntil, expiryLabel, toneFor } from "@/lib/expiry";
+import { expiryLabel, toneFor } from "@/lib/expiry";
+import { applyFilters, groupItems, groupOf, SORT_SHORT } from "@/lib/pantrySort";
+import { useWhiteTone } from "@/lib/useTone";
+import { CompactHero } from "@/components/ui/CompactHero";
+import { ToolbarButton } from "@/components/ui/ToolbarButton";
+import { SortFilterContent } from "./SortFilter";
 import { itemDetail, PLACE_LABEL } from "@/lib/format";
 import { usePantry } from "@/lib/store/PantryStore";
 import { DeleteSheet, FinishedSheet } from "./ActionSheets";
@@ -30,11 +35,18 @@ export function PantryScreen() {
   const params = useSearchParams();
   const router = useRouter();
   const { items, today, ready, settings, actions } = usePantry();
+  useWhiteTone();
 
   const [query, setQuery] = useState(params.get("q") ?? "");
   const [place, setPlace] = useState(params.get("place") ?? "all");
   const [selectedId, setSelectedId] = useState(params.get("item"));
-  const [sort, setSort] = useState("soonest");
+  const [sort, setSortState] = useState(params.get("sort") === "recent" ? "recent" : "category");
+  const [show, setShowState] = useState(params.get("show") === "soon" ? ["expired", "week"] : []);
+  const [cats, setCatsState] = useState([]);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const setSort = (v) => animate(() => setSortState(v));
+  const setShow = (v) => animate(() => setShowState(v));
+  const setCats = (v) => animate(() => setCatsState(v));
   const [finishing, setFinishing] = useState(null);
   const [deleting, setDeleting] = useState(null);
 
@@ -45,26 +57,41 @@ export function PantryScreen() {
   }, [items]);
 
   const visible = useMemo(() => {
+    if (!today) return [];
     const q = query.trim().toLowerCase();
-    const list = items.filter((i) => (place === "all" || i.place === place) && (!q || i.name.toLowerCase().includes(q)));
-    return list.sort(sort === "soonest" ? (a, b) => a.expiresOn - b.expiresOn : (a, b) => b.addedOn - a.addedOn);
-  }, [items, place, query, sort]);
+    const inPlace = items.filter((i) => (place === "all" || i.place === place) && (!q || i.name.toLowerCase().includes(q)));
+    return applyFilters(inPlace, { show, cats }, today);
+  }, [items, place, query, show, cats, today]);
 
-  const groups = useMemo(() => {
-    if (sort !== "soonest") return [{ title: "Recently added", items: visible }];
-    const d = (i) => daysUntil(i.expiresOn, today);
-    return [
-      { title: "Expired", items: visible.filter((i) => d(i) < 0) },
-      { title: "Use first", items: visible.filter((i) => d(i) >= 0 && d(i) <= 7) },
-      { title: "Later", items: visible.filter((i) => d(i) > 7) },
-    ].filter((g) => g.items.length > 0);
-  }, [visible, sort, today]);
+  const catCounts = useMemo(() => {
+    const c = {};
+    for (const i of items) c[groupOf(i.category).id] = (c[groupOf(i.category).id] ?? 0) + 1;
+    return c;
+  }, [items]);
+
+  const groups = useMemo(() => (today ? groupItems(visible, sort, today) : []), [visible, sort, today]);
+  const filterCount = show.length + cats.length;
 
   const selected = items.find((i) => i.id === selectedId) ?? null;
 
   if (!ready) return null;
 
   const close = () => setSelectedId(null);
+  function openFilters() {
+    setSelectedId(null);
+    setFiltersOpen(true);
+  }
+  const filterProps = {
+    sort,
+    setSort,
+    show,
+    setShow,
+    cats,
+    setCats,
+    catCounts,
+    resultCount: visible.length,
+    onClose: () => setFiltersOpen(false),
+  };
   const onAction = (key) => {
     const item = selected;
     close();
@@ -77,29 +104,38 @@ export function PantryScreen() {
   };
 
   const term = query.trim();
+  const placeCount = new Set(items.map((i) => i.place)).size;
   const header = (
     <>
       <div className="flex items-center justify-between">
         <div className="leading-tight">
           <h1 className="text-[30px] font-semibold tracking-[-0.02em] lg:text-[40px]">Pantry</h1>
-          <p className="mt-0.5 text-sm font-medium text-neutral-500">
-            {items.length} {items.length === 1 ? "item" : "items"} · {sort === "soonest" ? "soonest first" : "recently added first"}
-          </p>
         </div>
         <div className="flex items-center gap-3">
           <SearchBox query={query} setQuery={setQuery} className="hidden w-[300px] lg:flex" />
-          <button
-            type="button"
-            onClick={() => animate(() => setSort((s) => (s === "soonest" ? "newest" : "soonest")))}
-            aria-label={sort === "soonest" ? "Sort by recently added" : "Sort by soonest to expire"}
-            className="flex size-11 items-center justify-center rounded-full bg-surface text-fg lg:size-13"
-          >
-            <ArrowUpDown size={20} strokeWidth={2} aria-hidden />
-          </button>
+
         </div>
       </div>
-      <SearchBox query={query} setQuery={setQuery} className="mt-6 lg:hidden" />
-      <div className="mt-6 flex gap-1.5 overflow-x-auto lg:mt-7">
+      {items.length > 0 && (
+        <CompactHero
+          label="In your pantry"
+          count={items.length}
+          lines={[items.length === 1 ? "item in" : "items in", `${placeCount} ${placeCount === 1 ? "place" : "places"}`]}
+          className="mt-[42px] lg:hidden"
+        />
+      )}
+      <SearchBox query={query} setQuery={setQuery} className="mt-4 lg:hidden" />
+      <div className="mt-4 flex gap-2 lg:mt-6">
+        <ToolbarButton icon={ArrowUpDown} label={`Sort: ${SORT_SHORT[sort]}`} onClick={openFilters} aria-haspopup="dialog" />
+        <ToolbarButton
+          icon={SlidersHorizontal}
+          label={filterCount ? `Filters · ${filterCount}` : "Filters"}
+          active={filterCount > 0}
+          onClick={openFilters}
+          aria-haspopup="dialog"
+        />
+      </div>
+      <div className="mt-4 flex gap-1.5 overflow-x-auto lg:mt-5">
         {FILTERS.map((f) => (
           <FilterChip key={f.id} label={f.label} count={counts[f.id]} active={place === f.id} onClick={() => animate(() => setPlace(f.id))} className="font-medium whitespace-nowrap" />
         ))}
@@ -127,6 +163,12 @@ export function PantryScreen() {
         </Button>
       </EmptyState>
     );
+  } else if (visible.length === 0 && filterCount > 0) {
+    body = (
+      <EmptyState title={<>Nothing matches<br />these filters</>} text="Try fewer filters, or clear them to see the whole pantry.">
+        <Button variant="secondary" onClick={() => { setShow([]); setCats([]); }}>Clear filters</Button>
+      </EmptyState>
+    );
   } else if (visible.length === 0) {
     body = (
       <EmptyState
@@ -148,7 +190,10 @@ export function PantryScreen() {
                 <li key={i.id} className={cn("vt-row bg-surface", n > 0 && "border-t border-neutral-100")} style={rowStyle(i.id)}>
                   <button
                     type="button"
-                    onClick={() => setSelectedId(i.id)}
+                    onClick={() => {
+                      setFiltersOpen(false);
+                      setSelectedId(i.id);
+                    }}
                     className={cn(
                       "block w-full text-left",
                       selectedId === i.id && "lg:mx-1.5 lg:w-[calc(100%-12px)] lg:rounded-[18px] lg:bg-powder-50 lg:outline lg:outline-powder-300",
@@ -178,6 +223,16 @@ export function PantryScreen() {
         {header}
         {body}
       </div>
+
+      {filtersOpen && (
+        <aside className="sticky top-5 hidden h-[calc(100dvh-40px)] w-[400px] shrink-0 flex-col overflow-y-auto rounded-card bg-surface p-6 lg:flex">
+          <SortFilterContent {...filterProps} panel />
+        </aside>
+      )}
+
+      <Sheet open={filtersOpen} onClose={() => setFiltersOpen(false)} label="Sort and filter" desktop="none">
+        <SortFilterContent {...filterProps} />
+      </Sheet>
 
       {selected && (
         <div className="hidden lg:block">

@@ -4,40 +4,50 @@ import { CircleButton } from "@/components/ui/CircleButton";
 import { SearchField } from "@/components/ui/SearchField";
 import { cn } from "@/lib/cn";
 import { AtHome } from "./AtHome";
-import { ComingUp } from "./ComingUp";
-import { EmptyHero, HomeHero } from "./HomeHero";
-import { WeekCard } from "./WeekCard";
+import { EmptyHero, KitchenHero } from "./HomeHero";
+import { RecentlyAdded, UseSoon } from "./UseSoon";
 import { UseUpBar } from "@/components/useup/UseUpSheet";
+import { CookTonight, ShoppingRow } from "./HomeBlocks";
+import { useWhiteTone } from "@/lib/useTone";
 
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const longDate = (d) => `${WEEKDAYS[d.getDay()]}, ${MONTHS[d.getMonth()]} ${d.getDate()}`;
 
-function SectionTitle({ children, lg }) {
+function SectionTitle({ children, lg, href }) {
+  const title = <h2 className={cn("font-semibold tracking-[-0.01em]", lg ? "text-[22px]" : "text-xl")}>{children}</h2>;
+  if (!href) return title;
   return (
-    <h2 className={cn("font-semibold tracking-[-0.01em]", lg ? "text-[22px]" : "text-xl")}>{children}</h2>
+    <div className="flex items-center justify-between">
+      {title}
+      <Link href={href} className="text-sm font-semibold text-brand">
+        See all
+      </Link>
+    </div>
   );
 }
 
-// Home v4.3. Celular abaixo de 1024 px, desktop a partir daí.
-export function HomeScreen({ home, today, userName }) {
+// Home Warm. Celular abaixo de 1024 px, desktop a partir daí.
+export function HomeScreen(props) {
+  useWhiteTone();
   return (
     <>
-      <MobileHome home={home} today={today} userName={userName} />
-      <DesktopHome home={home} today={today} userName={userName} />
+      <MobileHome {...props} />
+      <DesktopHome {...props} />
     </>
   );
 }
 
-function MobileHome({ home, today, userName }) {
+function MobileHome({ home, today, userName, arrivals, list, recipes, items }) {
   return (
     <div className="mx-auto max-w-xl px-5 pt-12 pb-32 lg:hidden">
       <header className="flex items-start justify-between">
         <div>
           <p className="text-sm font-medium text-neutral-500">{longDate(today)}</p>
           <h1 className="mt-0.5 text-[30px] leading-tight font-semibold tracking-[-0.02em]">Hi, {userName}</h1>
+          <p className="mt-0.5 text-[15px] text-neutral-600">Your kitchen, all in one place.</p>
         </div>
-        <CircleButton href="/settings" icon={Settings} size={44} label="Settings" className="mt-0.5" />
+        <CircleButton href="/settings" icon={Settings} size={44} label="Settings" className="relative z-10 mt-0.5" />
       </header>
 
       {home.empty ? (
@@ -50,30 +60,29 @@ function MobileHome({ home, today, userName }) {
         </>
       ) : (
         <>
-          <HomeHero hero={home.hero} className="mt-5" />
-          <UseUpBar className="mt-[17px]" />
-          <WeekCard strip={home.strip} count={home.weekCount} className="mt-3.5" />
-          <div className="mt-7">
-            <SectionTitle>At home</SectionTitle>
-            <AtHome places={home.places} className="mt-3" />
+          <KitchenHero kitchen={home.kitchen} arrivals={arrivals} className="mt-[60px]" />
+          <UseUpBar className="mt-3" />
+          <div className="mt-8">
+            <SectionTitle href="/pantry">At home</SectionTitle>
+            <AtHome places={home.places} arrivals={arrivals} className="mt-3" />
+            <ShoppingRow list={list} className="mt-2" />
           </div>
-          <div className="mt-[30px]">
-            <SectionTitle>{home.comingUp.title}</SectionTitle>
-            <ComingUp items={home.comingUp.items} today={today} limit={3} className="mt-3" />
-          </div>
+          <UseSoon items={home.useSoon} today={today} className="mt-8" />
+          {recipes.length > 0 && <CookTonight recipes={recipes} items={items} today={today} className="mt-8" />}
         </>
       )}
     </div>
   );
 }
 
-function DesktopHome({ home, today, userName }) {
+function DesktopHome({ home, today, userName, arrivals, list, recipes, items }) {
   return (
     <div className="hidden px-0 pt-5 pb-10 lg:block">
       <header className="grid grid-cols-2 items-end gap-5">
         <div>
           <p className="text-[15px] font-medium text-neutral-500">{longDate(today)}</p>
           <h1 className="mt-1 text-[40px] leading-tight font-semibold tracking-[-0.02em]">Hi, {userName}</h1>
+          <p className="mt-1 text-base text-neutral-600">Your kitchen, all in one place.</p>
         </div>
         <form action="/pantry" className="pb-1">
           <SearchField name="q" />
@@ -90,21 +99,22 @@ function DesktopHome({ home, today, userName }) {
         </div>
       ) : (
         <>
-          <div className="mt-9 grid grid-cols-2 gap-5">
-            <HomeHero hero={home.hero} size="lg" />
-            <WeekCard strip={home.strip} count={home.weekCount} size="lg" />
-          </div>
-          <UseUpBar className="mt-5" />
-          <div className="mt-8 grid grid-cols-2 gap-5">
-            <div>
-              <SectionTitle lg>{home.comingUp.title}</SectionTitle>
-              <ComingUp items={home.comingUp.items} today={today} layout="desktop" limit={6} className="mt-4" />
+          <div className="mt-[72px] grid grid-cols-2 items-start gap-5">
+            <div className="flex flex-col gap-5">
+              <KitchenHero kitchen={home.kitchen} arrivals={arrivals} size="lg" />
+              <UseUpBar />
+              <UseSoon items={home.useSoon} today={today} size="lg" />
             </div>
-            <div>
-              <SectionTitle lg>At home</SectionTitle>
-              <AtHome places={home.places} size="lg" className="mt-4" />
+            <div className="-mt-[52px] flex flex-col gap-5">
+              <div>
+                <SectionTitle lg href="/pantry">At home</SectionTitle>
+                <AtHome places={home.places} arrivals={arrivals} size="lg" className="mt-4" />
+                <ShoppingRow list={list} lg className="mt-5" />
+              </div>
+              <RecentlyAdded items={home.recent} today={today} />
             </div>
           </div>
+          {recipes.length > 0 && <CookTonight recipes={recipes} items={items} today={today} lg className="mt-10" />}
         </>
       )}
     </div>
